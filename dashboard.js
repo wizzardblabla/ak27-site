@@ -17,12 +17,11 @@
 
   // ---------- donnees de demonstration (?demo)
   const demo = {
-    me: { email: "player@ak27.gg", created: 1764000000, plan: "m6", planUntil: Date.now() / 1000 + 150 * 86400, active: true, creator: "",
-      purchases: [{ time: 1764500000, plan: "m6", amount: 2599, currency: "eur" }] },
+    me: { email: "player@ak27.gg", created: 1764000000, plan: "m1", planUntil: Date.now() / 1000 + 24 * 86400, active: true, lifetime: false, creator: "",
+      purchases: [{ time: 1764500000, plan: "m1", amount: 120, currency: "eur" }] },
     plans: { open: true, plans: [
-      { id: "m1", name: "1 Month", months: 1, price: 599, currency: "eur" },
-      { id: "m6", name: "6 Months", months: 6, price: 2599, currency: "eur" },
-      { id: "m12", name: "12 Months", months: 12, price: 3999, currency: "eur", best: true }] },
+      { id: "m1", name: "1 Month", months: 1, price: 120, currency: "eur" },
+      { id: "life", name: "Lifetime", price: 599, currency: "eur", best: true, lifetime: true }] },
     changelog: [
       { version: "2.6.6", time: 1764400000, notes: "3D menu opening, Orange PvP preset, Performance Bar, Hit Sounds, FOV slider." },
       { version: "2.6.5", time: 1764300000, notes: "Fixed a possible black area on screen. Crash reports now name the mod at fault." },
@@ -88,10 +87,11 @@
 
   function renderAccount() {
     const on = me.active;
-    $("#planState").textContent = on ? "Active" : "No plan";
+    $("#planState").textContent = me.lifetime ? "Lifetime" : on ? "Active" : "No plan";
     $("#planState").classList.toggle("on", on);
-    $("#planUntil").textContent = on ? "Until " + day(me.planUntil) : "A plan is needed to play with the Ak27 launcher.";
-    $("#planCta").textContent = on ? "Extend my plan" : "See plans";
+    $("#planUntil").textContent = me.lifetime ? "Yours forever, every update included." : on ? "Until " + day(me.planUntil) : "A plan is needed to play with the Ak27 launcher.";
+    $("#planCta").textContent = me.lifetime ? "See the shop" : on ? "Extend my plan" : "See plans";
+    $("#planCta").hidden = !!me.lifetime;
     $("#accEmail").textContent = me.email;
     $("#accSince").textContent = day(me.created);
     $("#accCreator").textContent = me.creator || "None";
@@ -107,17 +107,18 @@
       const d = await api("/v1/plans");
       const plans = d.plans || [];
       if (!plans.length) { box.innerHTML = `<div class="empty">Plans open soon. Join the Discord to be told first.</div>`; return; }
-      const perMonth = plans.map(p => p.price / p.months), base = Math.max(...perMonth);
+      const monthly = plans.filter(p => !p.lifetime && p.months > 0), base = monthly.length ? Math.max(...monthly.map(p => p.price / p.months)) : 0;
       const disc = d.discount || 0;
       box.innerHTML = plans.map((p, i) => {
         const final = disc ? Math.round(p.price * (100 - disc) / 100) : p.price;
-        const save = Math.round((1 - perMonth[i] / base) * 100);
+        const save = !p.lifetime && base ? Math.round((1 - p.price / p.months / base) * 100) : 0;
+        const months = p.lifetime ? 0 : p.months;
         return `<div class="plan ${p.best ? "best" : ""}">
           ${p.best ? `<span class="badge">BEST VALUE</span>` : ""}
-          <h3>${esc(p.name)}</h3><div class="sub">Ak27 licence · ${p.months} month${p.months > 1 ? "s" : ""}</div>
+          <h3>${esc(p.name)}</h3><div class="sub">${p.lifetime ? "Ak27 licence · forever" : `Ak27 licence · ${months} month${months > 1 ? "s" : ""}`}</div>
           <div class="price">${esc(money(final, p.currency))}</div>
           ${disc ? `<div class="old">${esc(money(p.price, p.currency))}</div>` : ""}
-          <div class="per">${p.months > 1 ? esc(money(Math.round(final / p.months), p.currency)) + " a month" : "by card"}${save > 0 ? `<span class="save">Save ${save}%</span>` : ""}</div>
+          <div class="per">${p.lifetime ? "one payment, every update forever" : months > 1 ? esc(money(Math.round(final / months), p.currency)) + " a month" : "renew when you want"}${save > 0 ? `<span class="save">Save ${save}%</span>` : ""}</div>
           <button class="btn ${p.best ? "pri" : ""}" data-buy="${esc(p.id)}" type="button" ${d.open ? "" : "disabled"}>${d.open ? "Buy" : "Soon"}</button>
         </div>`;
       }).join("");
