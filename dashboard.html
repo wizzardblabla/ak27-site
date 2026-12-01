@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ak27 Dashboard</title>
+<meta name="description" content="Your Ak27 account: plan, shop, download and changelog.">
+<meta name="theme-color" content="#0b0814">
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<canvas id="petals" aria-hidden="true"></canvas>
+
+<header class="top">
+  <a class="brand" href="index.html"><img src="img/logo.png" alt="" width="30" height="30"><span>Ak27</span><b>Dashboard</b></a>
+  <div class="who" id="who" hidden>
+    <span class="avatar" id="whoAvatar">A</span><span id="whoEmail"></span>
+    <button class="ghost" id="logout" type="button">Sign out</button>
+  </div>
+</header>
+
+<!-- connexion / inscription -->
+<main class="auth" id="auth" hidden>
+  <section class="card auth-card">
+    <img src="img/logo.png" alt="" width="64" height="64" class="auth-logo">
+    <h1 class="px">Welcome to Ak27</h1>
+    <p class="muted" id="authSub">Sign in to manage your plan and download the launcher.</p>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-mode="login" type="button">Sign in</button>
+      <button class="tab" data-mode="register" type="button">Create account</button>
+    </div>
+    <form id="authForm" autocomplete="on">
+      <label>Email<input type="email" id="email" required autocomplete="email" placeholder="you@example.com"></label>
+      <label>Password<input type="password" id="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters"></label>
+      <button class="btn pri wide" type="submit" id="authBtn">Sign in</button>
+      <p class="err" id="authErr" role="alert"></p>
+    </form>
+  </section>
+</main>
+
+<!-- tableau de bord -->
+<main class="dash" id="dash" hidden>
+  <aside class="side">
+    <div class="side-h px">DASHBOARD</div>
+    <nav id="nav">
+      <a href="#account" data-p="account"><i class="ic c1">&#9673;</i>Account</a>
+      <a href="#shop" data-p="shop"><i class="ic c4">&#9635;</i>Shop</a>
+      <a href="#download" data-p="download"><i class="ic c5">&#8595;</i>Download</a>
+      <a href="#changelog" data-p="changelog"><i class="ic c6">&#9776;</i>Changelog</a>
+      <a href="#security" data-p="security"><i class="ic c2">&#9919;</i>Security</a>
+      <a href="#support" data-p="support"><i class="ic c3">?</i>Support</a>
+    </nav>
+  </aside>
+
+  <section class="panel">
+    <div class="crumbs px"><a href="index.html">Home</a><span>›</span><a href="#account">My Profile</a><span>›</span><b id="crumb">Account</b></div>
+
+    <!-- compte -->
+    <div class="page" data-page="account">
+      <h2 class="px">Account</h2>
+      <p class="muted">Your Ak27 account and the plan that unlocks the launcher.</p>
+      <div class="grid2">
+        <div class="tile">
+          <div class="tile-h">Plan</div>
+          <div class="big" id="planState">—</div>
+          <div class="muted" id="planUntil"></div>
+          <a class="btn pri" href="#shop" id="planCta">See plans</a>
+        </div>
+        <div class="tile">
+          <div class="tile-h">Profile</div>
+          <div class="row"><span class="muted">Email</span><b id="accEmail"></b></div>
+          <div class="row"><span class="muted">Member since</span><b id="accSince"></b></div>
+          <div class="row"><span class="muted">Creator code</span><b id="accCreator">None</b></div>
+        </div>
+      </div>
+      <div class="tile">
+        <div class="tile-h">Purchases</div>
+        <div id="purchases" class="list"></div>
+      </div>
+    </div>
+
+    <!-- boutique -->
+    <div class="page" data-page="shop">
+      <h2 class="px">Shop</h2>
+      <p class="muted">One plan unlocks the whole Ak27 launcher: the HUD engine, Visuals, cosmetics and every update. Pay by card.</p>
+      <div class="plans" id="plans"></div>
+      <div class="tile creator">
+        <span class="heart">&#9825;</span>
+        <div><b>Creator code</b><div class="muted">One code per account. It lowers the price of your plans and supports the creator.</div></div>
+        <input id="creatorIn" placeholder="ENTER CODE" maxlength="24">
+        <button class="btn pri" id="creatorBtn" type="button">Apply</button>
+      </div>
+      <p class="err" id="shopErr" role="alert"></p>
+    </div>
+
+    <!-- telechargement -->
+    <div class="page" data-page="download">
+      <h2 class="px">Download</h2>
+      <p class="muted">The launcher for Windows. Sign in with this account inside the launcher, then press Play.</p>
+      <div class="tile dl">
+        <img src="img/logo.png" alt="" width="72" height="72">
+        <div>
+          <div class="big">Ak27 Launcher</div>
+          <div class="muted" id="dlInfo">Windows 10 / 11 · 64-bit</div>
+        </div>
+        <button class="btn pri" id="dlBtn" type="button">Download</button>
+      </div>
+      <p class="err" id="dlErr" role="alert"></p>
+    </div>
+
+    <!-- notes de version -->
+    <div class="page" data-page="changelog">
+      <h2 class="px">Changelog</h2>
+      <p class="muted">Every Ak27 update, newest first. The launcher installs them by itself.</p>
+      <div id="changes" class="changes"></div>
+    </div>
+
+    <!-- securite -->
+    <div class="page" data-page="security">
+      <h2 class="px">Security</h2>
+      <p class="muted">Changing your password signs out every other device.</p>
+      <form class="tile form" id="pwForm">
+        <label>Current password<input type="password" id="pwOld" required autocomplete="current-password"></label>
+        <label>New password<input type="password" id="pwNew" required minlength="8" autocomplete="new-password"></label>
+        <button class="btn pri" type="submit">Change password</button>
+        <p class="err" id="pwErr" role="alert"></p>
+      </form>
+    </div>
+
+    <!-- aide -->
+    <div class="page" data-page="support">
+      <h2 class="px">Support</h2>
+      <p class="muted">A question about a payment, the launcher or your account? Open a ticket on Discord.</p>
+      <div class="tile dl">
+        <span class="discord">D</span>
+        <div><div class="big">Ak27 Discord</div><div class="muted">Tickets are answered by the team.</div></div>
+        <a class="btn pri" id="discordLink" href="https://discord.gg/" target="_blank" rel="noopener">Open Discord</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="dashboard.js"></script>
+</body>
+</html>
