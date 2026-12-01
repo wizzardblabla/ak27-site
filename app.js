@@ -125,3 +125,15 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (document.body.classList.contains("maintenance")) {
   document.querySelectorAll(".dl").forEach(a => { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); a.title = "Downloads are paused during maintenance"; });
 }
+
+// ---------- boutique : tant que les paiements ne sont pas ouverts, les cles se donnent sur Discord
+(async () => {
+  const note = document.getElementById("shopSoon");
+  if (!note) return;
+  try {
+    const d = await (await fetch("https://ak27-manager-bot.fadehost.app/v1/plans")).json();
+    if (d.open || d.paypal) return;
+  } catch { }
+  note.hidden = false;
+  document.querySelectorAll("[data-shop]").forEach(a => { a.textContent = "Coming soon"; a.href = "https://discord.gg/wdzdKc39Q4"; a.target = "_blank"; a.rel = "noopener"; });
+})();

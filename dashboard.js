@@ -21,7 +21,7 @@
     me: NOPLAN ? { email: "player@ak27.gg", created: 1764000000, plan: "", planUntil: 0, active: false, lifetime: false, creator: "", purchases: [] } : { email: "player@ak27.gg", created: 1764000000, plan: "m1", planUntil: Date.now() / 1000 + 24 * 86400, active: true, lifetime: false, creator: "",
       hwidBound: true, hwidNextReset: 0,
       purchases: [{ time: 1764500000, plan: "m1", amount: 120, currency: "eur", key: "AK27-H7QM-4KXP-9RTW-2NCB" }] },
-    plans: { open: true, paypal: true, plans: [
+    plans: { open: !NOPLAN, paypal: !NOPLAN, plans: [
       { id: "m1", name: "1 Month", months: 1, price: 120, currency: "eur" },
       { id: "life", name: "Lifetime", price: 599, currency: "eur", best: true, lifetime: true }] },
     changelog: [
@@ -168,6 +168,9 @@
       if (!plans.length) { box.innerHTML = `<div class="empty">Plans open soon. Join the Discord to be told first.</div>`; return; }
       const monthly = plans.filter(p => !p.lifetime && p.months > 0), base = monthly.length ? Math.max(...monthly.map(p => p.price / p.months)) : 0;
       const disc = d.discount || 0;
+      // paiements pas encore ouverts : les cles se donnent sur Discord
+      $("#shopSoon").hidden = !!(d.open || d.paypal);
+      $("#agree").closest("label").hidden = !(d.open || d.paypal);
       box.innerHTML = plans.map((p, i) => {
         const final = disc ? Math.round(p.price * (100 - disc) / 100) : p.price;
         const save = !p.lifetime && base ? Math.round((1 - p.price / p.months / base) * 100) : 0;
