@@ -16,8 +16,9 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   // ---------- donnees de demonstration (?demo)
+  const NOPLAN = new URLSearchParams(location.search).get("demo") === "noplan";
   const demo = {
-    me: { email: "player@ak27.gg", created: 1764000000, plan: "m1", planUntil: Date.now() / 1000 + 24 * 86400, active: true, lifetime: false, creator: "",
+    me: NOPLAN ? { email: "player@ak27.gg", created: 1764000000, plan: "", planUntil: 0, active: false, lifetime: false, creator: "", purchases: [] } : { email: "player@ak27.gg", created: 1764000000, plan: "m1", planUntil: Date.now() / 1000 + 24 * 86400, active: true, lifetime: false, creator: "",
       purchases: [{ time: 1764500000, plan: "m1", amount: 120, currency: "eur" }] },
     plans: { open: true, plans: [
       { id: "m1", name: "1 Month", months: 1, price: 120, currency: "eur" },
@@ -33,6 +34,12 @@
       if (path === "/v1/me") return demo.me;
       if (path === "/v1/plans") return demo.plans;
       if (path === "/v1/changelog") return demo.changelog;
+      if (path === "/v1/me/redeem") {
+        if (String(body.key).replace(/[^A-Z0-9]/gi, "").length !== 20) throw new Error("This license key doesn't exist");
+        const m = { ...demo.me, active: true, lifetime: true, plan: "life", planUntil: 4102444800,
+          purchases: [...demo.me.purchases, { time: Date.now() / 1000, plan: "life", amount: 0, currency: "eur", session: "key:" + body.key.slice(-4) }] };
+        demo.me = m; return { plan: "Lifetime", account: m };
+      }
       throw new Error("Demo mode: nothing is sent");
     }
     const r = await fetch(API + path, {
@@ -96,7 +103,8 @@
     $("#accSince").textContent = day(me.created);
     $("#accCreator").textContent = me.creator || "None";
     const p = me.purchases || [];
-    $("#purchases").innerHTML = p.length ? p.slice().reverse().map(x => `<div class="row"><span>${esc(day(x.time))} · ${esc(x.plan)}</span><b>${esc(money(x.amount, x.currency))}</b></div>`).join("")
+    const planName = id => id === "life" ? "Lifetime" : id === "m1" ? "1 Month" : id;
+    $("#purchases").innerHTML = p.length ? p.slice().reverse().map(x => `<div class="row"><span>${esc(day(x.time))} · ${esc(planName(x.plan))}</span><b>${String(x.session || "").startsWith("key:") ? "License key ····" + esc(x.session.slice(4)) : esc(money(x.amount, x.currency))}</b></div>`).join("")
       : `<div class="muted">No purchase yet.</div>`;
   }
 
@@ -130,6 +138,20 @@
       if (me.creator) { $("#creatorIn").value = me.creator; $("#creatorIn").disabled = true; $("#creatorBtn").disabled = true; }
     } catch (err) { box.innerHTML = `<div class="empty">${esc(err.message)}</div>`; }
   }
+  // cle de licence (Account et Shop)
+  $$(".keyBtn").forEach(btn => btn.onclick = async () => {
+    const box = btn.closest(".page"), inp = box.querySelector(".keyIn"), err = box.querySelector(".keyErr");
+    err.textContent = ""; btn.disabled = true;
+    try {
+      const r = await api("/v1/me/redeem", { key: inp.value });
+      me = r.account; inp.value = "";
+      renderAccount(); renderDownload(); toast(`Key redeemed: ${r.plan} added to your account`);
+      if (location.hash === "#shop") location.hash = "#account";
+    } catch (e) { err.textContent = e.message; }
+    finally { btn.disabled = false; }
+  });
+  $$(".keyIn").forEach(i => i.oninput = () => { const c = i.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (/^AK27/.test(c)) i.value = c.match(/.{1,4}/g).join("-"); });
+
   $("#creatorBtn").onclick = async () => {
     $("#shopErr").textContent = "";
     try {
@@ -140,7 +162,7 @@
   };
 
   function renderDownload() {
-    $("#dlInfo").textContent = me.active ? "Windows 10 / 11 · 64-bit · ready to download" : "A plan is needed to download the launcher";
+    $("#dlInfo").textContent = me.active ? "Windows 10 / 11 · 64-bit · ready to download" : "A plan is needed to download: buy one or redeem a license key";
     $("#dlBtn").textContent = me.active ? "Download" : "See plans";
   }
   $("#dlBtn").onclick = async () => {

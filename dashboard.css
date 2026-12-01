@@ -151,3 +151,7 @@ input:focus { border-color: var(--line2); box-shadow: 0 0 0 3px rgba(139, 92, 24
   .creator { grid-template-columns: 1fr; }
   .who #whoEmail { display: none; }
 }
+.redeem { margin-top: 18px; }
+.redeem input { letter-spacing: .06em; font-family: ui-monospace, Consolas, monospace; }
+.creator.redeem { grid-template-columns: auto 1fr minmax(220px, 300px) auto; }
+@media (max-width: 860px) { .creator.redeem { grid-template-columns: 1fr; } }
