@@ -21,7 +21,7 @@
     me: NOPLAN ? { email: "player@ak27.gg", created: 1764000000, plan: "", planUntil: 0, active: false, lifetime: false, creator: "", purchases: [] } : { email: "player@ak27.gg", created: 1764000000, plan: "m1", planUntil: Date.now() / 1000 + 24 * 86400, active: true, lifetime: false, creator: "",
       hwidBound: true, hwidNextReset: 0,
       purchases: [{ time: 1764500000, plan: "m1", amount: 120, currency: "eur", key: "AK27-H7QM-4KXP-9RTW-2NCB" }] },
-    plans: { open: true, plans: [
+    plans: { open: true, paypal: true, plans: [
       { id: "m1", name: "1 Month", months: 1, price: 120, currency: "eur" },
       { id: "life", name: "Lifetime", price: 599, currency: "eur", best: true, lifetime: true }] },
     changelog: [
@@ -114,6 +114,23 @@
     renderAccount();
     route();
     if (new URLSearchParams(location.search).has("paid")) toast("Payment received: your plan is being activated");
+    paypalReturn();
+  }
+
+  // retour de PayPal : ?paypal=1&token=<commande> (paye) ou ?paypal=0 (annule)
+  async function paypalReturn() {
+    const q = new URLSearchParams(location.search), pp = q.get("paypal"), order = q.get("token") || "";
+    if (pp === null) return;
+    history.replaceState(null, "", location.pathname + (pp === "1" ? "#account" : "#shop"));
+    route();
+    if (pp !== "1" || !order) { toast("PayPal payment cancelled: nothing was charged"); return; }
+    toast("Checking your PayPal payment…");
+    try {
+      const r = await api("/v1/paypal/capture", { order });
+      if (r.status === "done") { me = await api("/v1/me"); renderAccount(); toast("Payment received: your plan is active and your key is in Purchases"); }
+      else if (r.status === "pending") toast("PayPal is still checking your payment: your plan will be added by itself");
+      else toast("The PayPal payment was not finished: nothing was charged");
+    } catch (err) { toast(err.message + ". If you paid, open a ticket: your payment is safe."); }
   }
 
   function renderAccount() {
@@ -161,9 +178,19 @@
           <div class="price">${esc(money(final, p.currency))}</div>
           ${disc ? `<div class="old">${esc(money(p.price, p.currency))}</div>` : ""}
           <div class="per">${p.lifetime ? "one payment, every update forever" : months > 1 ? esc(money(Math.round(final / months), p.currency)) + " a month" : "renew when you want"}${save > 0 ? `<span class="save">Save ${save}%</span>` : ""}</div>
-          <button class="btn ${p.best ? "pri" : ""}" data-buy="${esc(p.id)}" type="button" ${d.open ? "" : "disabled"}>${d.open ? "Buy" : "Soon"}</button>
+          ${d.open ? `<button class="btn ${p.best ? "pri" : ""}" data-buy="${esc(p.id)}" type="button">${d.paypal ? "Pay by card" : "Buy"}</button>` : ""}
+          ${d.paypal ? `<button class="btn pp" data-pp="${esc(p.id)}" type="button">Pay with <b>PayPal</b></button>` : ""}
+          ${!d.open && !d.paypal ? `<button class="btn" type="button" disabled>Soon</button>` : ""}
         </div>`;
       }).join("");
+      // PayPal : le serveur cree la commande, le joueur paie sur PayPal puis revient ici (?paypal=1)
+      $$("[data-pp]").forEach(b => b.onclick = async () => {
+        $("#shopErr").textContent = "";
+        if (!$("#agree").checked) { $("#shopErr").textContent = "Tick the box above to accept the terms of sale first."; $("#agree").focus(); return; }
+        b.disabled = true;
+        try { const r = await api("/v1/paypal/order", { plan: b.dataset.pp, agree: true }); location.href = r.url; }
+        catch (err) { $("#shopErr").textContent = err.message; b.disabled = false; }
+      });
       $$("[data-buy]").forEach(b => b.onclick = async () => {
         $("#shopErr").textContent = "";
         if (!$("#agree").checked) { $("#shopErr").textContent = "Tick the box above to accept the terms of sale first."; $("#agree").focus(); return; }

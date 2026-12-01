@@ -172,3 +172,8 @@ input:focus { border-color: var(--line2); box-shadow: 0 0 0 3px rgba(139, 92, 24
 .agree input { margin-top: 3px; width: 16px; height: 16px; accent-color: #a855f7; flex: none; }
 .agree a, .legal-note a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .legal-note { margin-top: 16px; font-size: 13px; }
+
+/* bouton PayPal (couleur PayPal, sans logo) */
+.plan .btn.pp { margin-top: 10px; background: #ffc439; border-color: #ffc439; color: #111; }
+.plan .btn.pp b { color: #003087; font-weight: 800; font-style: italic; }
+.plan .btn.pp:hover { background: #f2b52d; }
