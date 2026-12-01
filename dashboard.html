@@ -35,10 +35,11 @@
       <button class="tab" data-mode="register" type="button">Create account</button>
     </div>
     <form id="authForm" autocomplete="on">
-      <label>Email<input type="email" id="email" required autocomplete="email" placeholder="you@example.com"></label>
-      <label>Password<input type="password" id="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters"></label>
+      <label id="emailRow">Email<input type="email" id="email" required autocomplete="email" placeholder="you@example.com"></label>
+      <label id="passRow"><span id="passLabel">Password</span><input type="password" id="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters"></label>
       <button class="btn pri wide" type="submit" id="authBtn">Sign in</button>
       <p class="err" id="authErr" role="alert"></p>
+      <p class="forgot"><a href="#" id="forgotLink">Forgot your password?</a></p>
     </form>
   </section>
 </main>
@@ -85,6 +86,13 @@
         <button class="btn pri keyBtn" type="button">Redeem</button>
       </div>
       <p class="err keyErr" role="alert"></p>
+      <div class="tile creator redeem hw">
+        <span class="heart">&#128187;</span>
+        <div><b>PC link (HWID)</b><div class="muted" id="hwState">Your account plays on one PC at a time.</div></div>
+        <span></span>
+        <button class="btn keyBtn2" id="hwBtn" type="button">Reset HWID</button>
+      </div>
+      <p class="err" id="hwErr" role="alert"></p>
       <div class="tile">
         <div class="tile-h">Purchases</div>
         <div id="purchases" class="list"></div>

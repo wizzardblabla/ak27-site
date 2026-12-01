@@ -19,7 +19,8 @@
   const NOPLAN = new URLSearchParams(location.search).get("demo") === "noplan";
   const demo = {
     me: NOPLAN ? { email: "player@ak27.gg", created: 1764000000, plan: "", planUntil: 0, active: false, lifetime: false, creator: "", purchases: [] } : { email: "player@ak27.gg", created: 1764000000, plan: "m1", planUntil: Date.now() / 1000 + 24 * 86400, active: true, lifetime: false, creator: "",
-      purchases: [{ time: 1764500000, plan: "m1", amount: 120, currency: "eur" }] },
+      hwidBound: true, hwidNextReset: 0,
+      purchases: [{ time: 1764500000, plan: "m1", amount: 120, currency: "eur", key: "AK27-H7QM-4KXP-9RTW-2NCB" }] },
     plans: { open: true, plans: [
       { id: "m1", name: "1 Month", months: 1, price: 120, currency: "eur" },
       { id: "life", name: "Lifetime", price: 599, currency: "eur", best: true, lifetime: true }] },
@@ -34,6 +35,11 @@
       if (path === "/v1/me") return demo.me;
       if (path === "/v1/plans") return demo.plans;
       if (path === "/v1/changelog") return demo.changelog;
+      if (path === "/v1/me/hwid/reset") {
+        demo.me = { ...demo.me, hwidBound: false, hwidNextReset: Date.now() / 1000 + 7 * 86400 };
+        return { message: "HWID reset: the next PC that plays is linked to your account", account: demo.me };
+      }
+      if (path === "/v1/auth/forgot") return { message: "If an account uses this email, a reset link was sent to it" };
       if (path === "/v1/me/redeem") {
         if (String(body.key).replace(/[^A-Z0-9]/gi, "").length !== 20) throw new Error("This license key doesn't exist");
         const m = { ...demo.me, active: true, lifetime: true, plan: "life", planUntil: 4102444800,
@@ -59,19 +65,37 @@
   function showAuth() {
     $("#dash").hidden = true; $("#who").hidden = true; $("#auth").hidden = false;
   }
-  $$(".tab").forEach(b => b.onclick = () => {
-    mode = b.dataset.mode;
-    $$(".tab").forEach(x => x.classList.toggle("on", x === b));
-    $("#authBtn").textContent = mode === "login" ? "Sign in" : "Create account";
-    $("#password").autocomplete = mode === "login" ? "current-password" : "new-password";
+  // modes : login, register, forgot (email seul), reset (nouveau mot de passe depuis le lien recu)
+  let resetToken = "";
+  function setMode(m) {
+    mode = m;
+    $$(".tab").forEach(x => x.classList.toggle("on", x.dataset.mode === m));
+    $(".tabs").hidden = m === "forgot" || m === "reset";
+    $("#emailRow").hidden = m === "reset"; $("#email").required = m !== "reset";
+    $("#passRow").hidden = m === "forgot"; $("#password").required = m !== "forgot";
+    $("#passLabel").textContent = m === "reset" ? "New password" : "Password";
+    $("#password").autocomplete = m === "login" ? "current-password" : "new-password";
+    $("#authBtn").textContent = { login: "Sign in", register: "Create account", forgot: "Send me a reset link", reset: "Save my new password" }[m];
+    $("#authSub").textContent = { forgot: "Enter the email of your account: we send you a link to choose a new password.", reset: "Choose a new password for your Ak27 account." }[m] || "Sign in to manage your plan and download the launcher.";
+    $("#forgotLink").textContent = m === "forgot" || m === "reset" ? "Back to sign in" : "Forgot your password?";
     $("#authErr").textContent = "";
-  });
+  }
+  $$(".tab").forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  $("#forgotLink").onclick = e => { e.preventDefault(); setMode(mode === "forgot" || mode === "reset" ? "login" : "forgot"); };
   $("#authForm").onsubmit = async e => {
     e.preventDefault();
     const btn = $("#authBtn"); btn.disabled = true; $("#authErr").textContent = "";
     try {
-      const r = await api(mode === "login" ? "/v1/auth/login" : "/v1/auth/register", { email: $("#email").value, password: $("#password").value });
+      if (mode === "forgot") {
+        const r = await api("/v1/auth/forgot", { email: $("#email").value });
+        toast(r.message); setMode("login");
+        return;
+      }
+      const r = mode === "reset"
+        ? await api("/v1/auth/reset", { token: resetToken, password: $("#password").value })
+        : await api(mode === "login" ? "/v1/auth/login" : "/v1/auth/register", { email: $("#email").value, password: $("#password").value });
       token = r.token; store.set(token);
+      if (mode === "reset") { resetToken = ""; history.replaceState(null, "", location.pathname + location.search + "#account"); toast("Password changed: you are signed in"); }
       await openDash();
     } catch (err) { $("#authErr").textContent = err.message; }
     finally { btn.disabled = false; }
@@ -104,8 +128,18 @@
     $("#accCreator").textContent = me.creator || "None";
     const p = me.purchases || [];
     const planName = id => id === "life" ? "Lifetime" : id === "m1" ? "1 Month" : id;
-    $("#purchases").innerHTML = p.length ? p.slice().reverse().map(x => `<div class="row"><span>${esc(day(x.time))} · ${esc(planName(x.plan))}</span><b>${String(x.session || "").startsWith("key:") ? "License key ····" + esc(x.session.slice(4)) : esc(money(x.amount, x.currency))}</b></div>`).join("")
-      : `<div class="muted">No purchase yet.</div>`;
+    $("#purchases").innerHTML = p.length ? p.slice().reverse().map(x => {
+      const viaKey = String(x.session || "").startsWith("key:");
+      const right = viaKey ? "License key ····" + esc(x.session.slice(4)) : esc(money(x.amount, x.currency));
+      const key = x.key ? `<div class="pkey"><code>${esc(x.key)}</code><button class="ghost copy" type="button" data-copy="${esc(x.key)}">Copy</button></div>` : "";
+      return `<div class="row prow"><div><span>${esc(day(x.time))} · ${esc(planName(x.plan))}</span>${x.blacklisted ? ` <span class="bl">Blacklisted</span>` : ""}${key}</div><b>${right}</b></div>`;
+    }).join("") : `<div class="muted">No purchase yet.</div>`;
+    $$("[data-copy]").forEach(b => b.onclick = () => navigator.clipboard.writeText(b.dataset.copy).then(() => toast("Key copied")).catch(() => { }));
+    // lien au PC (HWID)
+    const next = me.hwidNextReset || 0, wait = next > Date.now() / 1000;
+    $("#hwState").textContent = !me.hwidBound ? "No PC linked yet: the first PC that plays with your account gets linked."
+      : wait ? "Linked to your PC. Next reset possible on " + day(next) + "." : "Linked to your PC. Changing PC? Reset it (once a week).";
+    $("#hwBtn").disabled = !me.hwidBound || wait;
   }
 
   async function renderShop() {
@@ -151,6 +185,13 @@
     finally { btn.disabled = false; }
   });
   $$(".keyIn").forEach(i => i.oninput = () => { const c = i.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (/^AK27/.test(c)) i.value = c.match(/.{1,4}/g).join("-"); });
+
+  $("#hwBtn").onclick = async () => {
+    if (!confirm("Unlink your PC? The next PC that plays with your account gets linked. You can do this once a week.")) return;
+    $("#hwErr").textContent = "";
+    try { const r = await api("/v1/me/hwid/reset", {}); me = r.account; renderAccount(); toast(r.message); }
+    catch (e) { $("#hwErr").textContent = e.message; }
+  };
 
   $("#creatorBtn").onclick = async () => {
     $("#shopErr").textContent = "";
@@ -231,6 +272,11 @@
   })();
 
   // ---------- demarrage
-  if (token || DEMO) openDash().catch(() => showAuth());
+  if (location.hash.startsWith("#reset=")) {
+    // lien "mot de passe oublie" recu par email
+    resetToken = decodeURIComponent(location.hash.slice(7));
+    history.replaceState(null, "", location.pathname + location.search);
+    showAuth(); setMode("reset");
+  } else if (token || DEMO) openDash().catch(() => showAuth());
   else showAuth();
 })();

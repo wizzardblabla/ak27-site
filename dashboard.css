@@ -155,3 +155,14 @@ input:focus { border-color: var(--line2); box-shadow: 0 0 0 3px rgba(139, 92, 24
 .redeem input { letter-spacing: .06em; font-family: ui-monospace, Consolas, monospace; }
 .creator.redeem { grid-template-columns: auto 1fr minmax(220px, 300px) auto; }
 @media (max-width: 860px) { .creator.redeem { grid-template-columns: 1fr; } }
+[hidden] { display: none !important; }
+.forgot { margin: 2px 0 0; text-align: center; font-size: 13px; }
+.forgot a { color: #c4b5fd; text-decoration: none; }
+.forgot a:hover { text-decoration: underline; }
+.hw { margin-top: 0; }
+.hw .btn:disabled { opacity: .5; cursor: not-allowed; }
+.prow { align-items: flex-start; }
+.pkey { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.pkey code { font-family: ui-monospace, Consolas, monospace; letter-spacing: .06em; font-size: 13px; background: rgba(0,0,0,.3); border: 1px solid rgba(167,139,250,.25); padding: 4px 8px; border-radius: 7px; color: #e9d5ff; }
+.pkey .copy { font-size: 12px; padding: 4px 10px; }
+.bl { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; color: #fecaca; background: rgba(239,68,68,.18); border: 1px solid rgba(239,68,68,.4); padding: 1px 7px; border-radius: 99px; }
