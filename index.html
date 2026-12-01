@@ -25,8 +25,10 @@
   <nav>
     <a href="#features">Features</a>
     <a href="#gallery">Gallery</a>
+    <a href="#pricing">Pricing</a>
     <a href="#install">Install</a>
     <a href="#faq">FAQ</a>
+    <a href="dashboard.html">Dashboard</a>
   </nav>
   <a class="btn sm pri dl" href="#download">Download</a>
 </header>
@@ -44,7 +46,7 @@
         </a>
         <a class="btn ghost big" href="features.html">See every feature</a>
       </div>
-      <p class="fine"><span data-size>Ak27.exe · 9.8 MB</span> · Windows 10 and 11 · Free</p>
+      <p class="fine"><span data-size>Ak27.exe · 9.8 MB</span> · Windows 10 and 11 · <a href="#pricing">from €1.20</a></p>
     </div>
     <div class="hero-shot reveal">
       <div class="frame tilt"><img src="img/menu.jpg" alt="The redesigned Ak27 in-game menu with custom icons on every tab and a night city background" width="1280" height="720"></div>
@@ -142,6 +144,32 @@
     </div>
   </section>
 
+  <section id="pricing" class="block">
+    <div class="head reveal">
+      <span class="kicker">Pricing</span>
+      <h2>One plan, <i>everything included.</i></h2>
+      <p>A plan unlocks the whole launcher: every version, the HUD engine, Visuals, cosmetics, skies and every update. The price you see is the price you pay. Pay by card in your own currency: Stripe converts it at checkout.</p>
+    </div>
+    <div class="prices">
+      <div class="price-card reveal">
+        <h3>1 Month</h3>
+        <div class="amount">€1.20</div>
+        <p class="muted">One-time payment · one month of access · no automatic renewal</p>
+        <ul><li>Every Minecraft version</li><li>HUD, Visuals, cosmetics and skies</li><li>Every update during the month</li></ul>
+        <a class="btn ghost" href="dashboard.html#shop">Buy 1 Month</a>
+      </div>
+      <div class="price-card best reveal">
+        <span class="tag">Best value</span>
+        <h3>Lifetime</h3>
+        <div class="amount">€5.99</div>
+        <p class="muted">One-time payment · access for as long as Ak27 exists</p>
+        <ul><li>Everything in 1 Month</li><li>Every future update</li><li>Pay once, never again</li></ul>
+        <a class="btn pri" href="dashboard.html#shop">Buy Lifetime</a>
+      </div>
+    </div>
+    <p class="fine center reveal">After paying, your license key appears in your <a href="dashboard.html">dashboard</a> and the launcher unlocks right away. One account plays on one PC at a time. Refunds within 14 days: see the <a href="legal.html#refund">refund policy</a>.</p>
+  </section>
+
   <section id="install" class="block">
     <div class="head reveal">
       <span class="kicker">Install</span>
@@ -150,7 +178,7 @@
     <ol class="steps">
       <li class="reveal"><span>1</span><b>Download</b><p>Get <code>Ak27.exe</code> with the button above.</p></li>
       <li class="reveal"><span>2</span><b>Run it</b><p>No installer. If Windows SmartScreen shows up, click <i>More info</i> then <i>Run anyway</i>.</p></li>
-      <li class="reveal"><span>3</span><b>Sign in &amp; play</b><p>Sign in with Microsoft, pick a version and press Play.</p></li>
+      <li class="reveal"><span>3</span><b>Sign in &amp; play</b><p>Sign in with your Ak27 account (the one with your plan), then with Microsoft. Pick a version and press Play.</p></li>
     </ol>
   </section>
 
@@ -166,6 +194,8 @@
     <details class="reveal"><summary>Is Baritone allowed everywhere?</summary><p>Baritone and Auto Build work in singleplayer and on servers allowed by the owner. Many servers forbid bots: check the rules before using them.</p></details>
     <details class="reveal"><summary>I don't own Minecraft. Can I try Ak27?</summary><p>Yes. Sign in with any Microsoft account: if it doesn't own Minecraft Java, Ak27 starts the official Minecraft demo (singleplayer, about 100 minutes) with the full HUD and cosmetics. Buy the game or get PC Game Pass to play online.</p></details>
     <details class="reveal"><summary>Windows says Ak27 "might harm your PC". Is it safe?</summary><p>Windows shows this warning for programs that are new and not yet downloaded by many people (SmartScreen). Ak27 is a small independent project and is not digitally signed yet, so Windows doesn't know it. Before running it, you can check that your file is the official one: open PowerShell in your Downloads folder and run <code>Get-FileHash Ak27.exe</code>. The result must match the SHA-256 shown on the <a href="https://github.com/wizzardblabla/ak27-site/releases/latest">release page</a>. If it matches, click <b>More info</b>, then <b>Run anyway</b>. Never turn off your antivirus for Ak27, and only download it from this site.</p></details>
+    <details class="reveal"><summary>How much does Ak27 cost?</summary><p>€1.20 for one month or €5.99 for lifetime access, paid once by card. There is no subscription: nothing renews on its own. See <a href="#pricing">Pricing</a>.</p></details>
+    <details class="reveal"><summary>Can I get a refund?</summary><p>Yes, within 14 days of your purchase: open a ticket on our Discord or email us. Details in the <a href="legal.html#refund">refund policy</a>.</p></details>
     <details class="reveal"><summary>Which systems are supported?</summary><p>Windows 10 and Windows 11, 64-bit.</p></details>
   </section>
 
@@ -178,6 +208,7 @@
 <footer>
   <div class="brand"><img src="img/logo.png" alt="" width="26" height="26"><span>Ak27</span></div>
   <p>Unofficial project. Not affiliated with Mojang Studios or Microsoft. Minecraft is a trademark of Mojang Studios.</p>
+  <nav class="legal-links"><a href="legal.html#terms">Terms</a><a href="legal.html#refund">Refunds</a><a href="legal.html#privacy">Privacy</a><a href="legal.html#contact">Contact</a></nav>
   <button class="link" id="devOpen" type="button">Developer</button>
 </footer>
 

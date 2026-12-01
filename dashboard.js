@@ -165,8 +165,10 @@
         </div>`;
       }).join("");
       $$("[data-buy]").forEach(b => b.onclick = async () => {
-        b.disabled = true; $("#shopErr").textContent = "";
-        try { const r = await api("/v1/checkout", { plan: b.dataset.buy }); location.href = r.url; }
+        $("#shopErr").textContent = "";
+        if (!$("#agree").checked) { $("#shopErr").textContent = "Tick the box above to accept the terms of sale first."; $("#agree").focus(); return; }
+        b.disabled = true;
+        try { const r = await api("/v1/checkout", { plan: b.dataset.buy, agree: true }); location.href = r.url; }
         catch (err) { $("#shopErr").textContent = err.message; b.disabled = false; }
       });
       if (me.creator) { $("#creatorIn").value = me.creator; $("#creatorIn").disabled = true; $("#creatorBtn").disabled = true; }

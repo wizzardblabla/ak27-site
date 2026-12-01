@@ -166,3 +166,9 @@ input:focus { border-color: var(--line2); box-shadow: 0 0 0 3px rgba(139, 92, 24
 .pkey code { font-family: ui-monospace, Consolas, monospace; letter-spacing: .06em; font-size: 13px; background: rgba(0,0,0,.3); border: 1px solid rgba(167,139,250,.25); padding: 4px 8px; border-radius: 7px; color: #e9d5ff; }
 .pkey .copy { font-size: 12px; padding: 4px 10px; }
 .bl { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; color: #fecaca; background: rgba(239,68,68,.18); border: 1px solid rgba(239,68,68,.4); padding: 1px 7px; border-radius: 99px; }
+
+/* acceptation des conditions avant achat, liens legaux */
+.agree { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 18px; font-size: 14px; color: var(--muted); cursor: pointer; }
+.agree input { margin-top: 3px; width: 16px; height: 16px; accent-color: #a855f7; flex: none; }
+.agree a, .legal-note a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.legal-note { margin-top: 16px; font-size: 13px; }
