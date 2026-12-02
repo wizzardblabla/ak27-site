@@ -241,7 +241,13 @@
   $("#dlBtn").onclick = async () => {
     if (!me.active) { location.hash = "#shop"; return; }
     $("#dlErr").textContent = "";
-    try { const r = await api("/v1/download"); location.href = r.url; toast("Downloading Ak27 " + r.version); }
+    // lien personnel, valable quelques minutes : le fichier n'est pas public
+    try {
+      const r = await api("/v1/download");
+      location.href = r.url;
+      toast("Downloading Ak27 " + r.version);
+      $("#dlInfo").textContent = "Ak27 " + r.version + " · SHA-256 " + r.sha256;
+    }
     catch (err) { $("#dlErr").textContent = err.message; }
   };
 

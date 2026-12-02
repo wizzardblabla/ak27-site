@@ -183,3 +183,6 @@ input:focus { border-color: var(--line2); box-shadow: 0 0 0 3px rgba(139, 92, 24
 .plan .btn.pp { margin-top: 10px; background: #ffc439; border-color: #ffc439; color: #111; }
 .plan .btn.pp b { color: #003087; font-weight: 800; font-style: italic; }
 .plan .btn.pp:hover { background: #f2b52d; }
+
+/* empreinte SHA-256 du fichier telecharge : coupee proprement */
+#dlInfo { overflow-wrap: anywhere; }
